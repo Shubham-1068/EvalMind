@@ -28,7 +28,6 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12">
           <div className="flex gap-8 text-sm font-semibold text-gray-600">
             <Link href="/evaluate" className="hover:text-blue-600 transition-colors">Evaluate</Link>
-            <Link href="/history" className="hover:text-blue-600 transition-colors">History</Link>
             <Link href="/profile" className="hover:text-blue-600 transition-colors">Profile</Link>
           </div>
           

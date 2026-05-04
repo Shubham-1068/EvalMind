@@ -44,7 +44,6 @@ export default function PrivacyPage() {
             <p>Your data is used to:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>Generate AI-based evaluation and feedback</li>
-              <li>Maintain your evaluation history</li>
               <li>Improve system accuracy and performance</li>
             </ul>
             <p className="font-semibold text-gray-900 mt-4">We do NOT use your data for advertising or resale.</p>
