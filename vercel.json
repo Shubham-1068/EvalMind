@@ -4,10 +4,10 @@
     { "src": "next.config.mjs", "use": "@vercel/next" }
   ],
   "env": {
-    "NEXT_PUBLIC_BACKEND_URL": "@next_public_backend_url",
-    "NEXT_PUBLIC_SUPABASE_URL": "@next_public_supabase_url",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "@next_public_supabase_anon_key",
-    "NEXT_PUBLIC_RAZORPAY_KEY_ID": "@next_public_razorpay_key_id"
+    "NEXT_PUBLIC_BACKEND_URL": "https://evalmind-ai.onrender.com",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://pgsgsuorkzwdjasaopkk.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnc2dzdW9ya3p3ZGphc2FvcGtrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1ODUwODEsImV4cCI6MjA5MjE2MTA4MX0.4LUYAraK8DKfFfBgvUaikTOV2N4Ru3U4wKMhUt1EyGo",
+    "NEXT_PUBLIC_RAZORPAY_KEY_ID": "rzp_live_SiQLipLmYQxQN6"
   },
   "github": {
     "enabled": true
