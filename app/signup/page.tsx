@@ -66,8 +66,8 @@ function SignupForm() {
   const handleGoogleLogin = async () => {
     if (googleLoading) return;
     setGoogleLoading(true);
-    const redirectUrl = process.env.NODE_ENV === 'production'
-      ? 'https://eval-mind-ai.vercel.app/auth/callback'
+    const redirectUrl = typeof window !== 'undefined'
+      ? `${window.location.origin}/auth/callback`
       : 'http://localhost:3000/auth/callback';
 
     await supabase.auth.signInWithOAuth({
