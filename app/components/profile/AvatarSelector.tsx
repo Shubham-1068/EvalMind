@@ -3,14 +3,14 @@
 import React from 'react';
 
 const AVATARS = [
-  { id: 'smile', emoji: '😀', color: 'bg-yellow-50' },
-  { id: 'cat', emoji: '😺', color: 'bg-orange-50' },
-  { id: 'dog', emoji: '🐶', color: 'bg-amber-50' },
-  { id: 'octopus', emoji: '🐙', color: 'bg-purple-50' },
-  { id: 'lion', emoji: '🦁', color: 'bg-orange-100' },
-  { id: 'bot', emoji: '🤖', color: 'bg-blue-50' },
-  { id: 'ghost', emoji: '👻', color: 'bg-gray-100' },
-  { id: 'sparkles', emoji: '✨', color: 'bg-indigo-50' },
+  { id: 'smile', emoji: '😀', color: 'bg-zinc-50 dark:bg-zinc-800' },
+  { id: 'cat', emoji: '😺', color: 'bg-zinc-50 dark:bg-zinc-800' },
+  { id: 'dog', emoji: '🐶', color: 'bg-zinc-50 dark:bg-zinc-800' },
+  { id: 'octopus', emoji: '🐙', color: 'bg-zinc-50 dark:bg-zinc-800' },
+  { id: 'lion', emoji: '🦁', color: 'bg-zinc-50 dark:bg-zinc-800' },
+  { id: 'bot', emoji: '🤖', color: 'bg-zinc-50 dark:bg-zinc-800' },
+  { id: 'ghost', emoji: '👻', color: 'bg-zinc-50 dark:bg-zinc-800' },
+  { id: 'sparkles', emoji: '✨', color: 'bg-zinc-50 dark:bg-zinc-800' },
 ];
 
 interface AvatarSelectorProps {
@@ -30,14 +30,14 @@ export default function AvatarSelector({ selectedId, onSelect }: AvatarSelectorP
             avatar.color
           } ${
             selectedId === avatar.id 
-              ? 'ring-4 ring-blue-500 shadow-lg z-10' 
-              : 'ring-1 ring-gray-100 hover:ring-gray-300'
+              ? 'ring-2 ring-orange-500 shadow-lg z-10' 
+              : 'ring-1 ring-zinc-200 hover:ring-zinc-400 dark:ring-white/10 dark:hover:ring-white/25'
           }`}
         >
           <span className="text-3xl sm:text-4xl select-none">{avatar.emoji}</span>
           
           {selectedId === avatar.id && (
-            <div className="absolute -top-1 -right-1 bg-blue-600 text-white rounded-full p-1 shadow-md animate-in zoom-in duration-300">
+            <div className="absolute -right-1 -top-1 rounded-full bg-orange-500 p-1 text-white shadow-md animate-in zoom-in duration-300">
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
                 viewBox="0 0 24 24" 

@@ -1,91 +1,72 @@
-import NavBar from "@/app/components/NavBar";
-import Link from "next/link";
+import NavBar from '@/app/components/NavBar';
+import Footer from '@/app/components/Footer';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+
+const sections = [
+  {
+    title: '1. Use of Service',
+    body: 'EvalMind AI is intended for educational evaluation, answer improvement, and learning support. You agree to use the platform responsibly and for lawful academic purposes.',
+  },
+  {
+    title: '2. User Responsibilities',
+    body: 'You are responsible for the content you submit, the accuracy of your account information, and keeping your login access secure.',
+  },
+  {
+    title: '3. AI Disclaimer',
+    body: 'AI-generated feedback may be imperfect. Treat scores and suggestions as learning assistance, not as an official academic grade or final authority.',
+  },
+  {
+    title: '4. Account Access',
+    body: 'You are responsible for all activity under your account. We may restrict access if platform abuse, harmful uploads, or security interference is detected.',
+  },
+  {
+    title: '5. Service Availability',
+    body: 'Features may change as the product improves. We may modify, pause, or discontinue parts of the service when needed for maintenance or reliability.',
+  },
+  {
+    title: '6. Limitation of Liability',
+    body: 'EvalMind AI is not responsible for decisions made solely from automated feedback, incorrect evaluations, or interruptions outside reasonable operational control.',
+  },
+];
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#fbfbfd] text-[#1d1d1f] font-body">
+    <div className="app-shell font-body">
       <NavBar />
-      
-      <main className="max-w-3xl mx-auto px-6 py-24 md:py-32">
-        <div className="mb-12">
-          <Link href="/" className="text-sm font-semibold text-blue-600 hover:underline flex items-center gap-1 mb-4">
-            <span className="material-symbols-outlined text-sm">arrow_back</span>
-            Back to Home
-          </Link>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Terms of Service</h1>
-          <p className="text-gray-500 font-medium">Effective Date: April 21, 2026</p>
-        </div>
+      <main className="relative z-10 mx-auto max-w-4xl px-6 py-24 md:py-32">
+        <Link href="/" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-zinc-500 transition-colors hover:text-orange-600">
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </Link>
 
-        <div className="apple-card p-8 md:p-12 space-y-10 text-gray-700 leading-relaxed">
-          <section>
-            <p className="mb-6">
-              By using <strong>EvalMind AI</strong>, you agree to the following terms. Please read them carefully to understand your rights and responsibilities.
-            </p>
-          </section>
+        <header className="mb-10">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-orange-500">Legal</p>
+          <h1 className="text-4xl font-medium tracking-tight text-zinc-950 dark:text-white md:text-6xl">Terms of Service</h1>
+          <p className="mt-4 text-sm text-zinc-500">Effective Date: April 21, 2026</p>
+        </header>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">1. Use of Service</h2>
-            <p>
-              EvalMind AI is designed for educational and learning purposes. You agree to use the platform responsibly and for its intended purpose of academic evaluation and feedback.
-            </p>
-          </section>
+        <article className="surface-panel subtle-reveal rounded-2xl p-6 leading-7 text-zinc-700 dark:text-zinc-300 md:p-10">
+          <p className="mb-8">
+            By using <strong className="text-zinc-950 dark:text-white">EvalMind AI</strong>, you agree to these terms. They are written to keep the learning experience clear, safe, and reliable.
+          </p>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">2. User Responsibilities</h2>
-            <p>You must:</p>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>Provide accurate information and inputs.</li>
-              <li>Not upload harmful, offensive, or illegal content.</li>
-              <li>Not attempt to exploit, break, or interfere with the system's security.</li>
-            </ul>
-          </section>
+          <div className="space-y-8">
+            {sections.map((section) => (
+              <section key={section.title}>
+                <h2 className="mb-3 text-2xl font-medium tracking-tight text-zinc-950 dark:text-white">{section.title}</h2>
+                <p>{section.body}</p>
+              </section>
+            ))}
+          </div>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">3. AI Disclaimer</h2>
-            <p>EvalMind AI provides automated feedback using Artificial Intelligence:</p>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>Results and scores may not always be 100% accurate.</li>
-              <li>The service should be used as a learning aid, not as a final academic authority or official grading system.</li>
-            </ul>
+          <section className="mt-10 border-t border-zinc-200 pt-8 dark:border-white/10">
+            <h2 className="mb-3 text-2xl font-medium tracking-tight text-zinc-950 dark:text-white">7. Contact</h2>
+            <p>Questions about these terms can be sent to <a href="mailto:support@evalmind.ai" className="font-semibold text-orange-600 hover:text-orange-500">support@evalmind.ai</a>.</p>
           </section>
-
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">4. Account Access</h2>
-            <p>
-              You are responsible for all activity that occurs under your account accessed via Google login. Please ensure your login credentials remain secure.
-            </p>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">5. Service Availability</h2>
-            <p>We reserve the right to:</p>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>Update or change features at any time.</li>
-              <li>Modify or discontinue services temporarily or permanently.</li>
-              <li>Improve system functionality without prior notice.</li>
-            </ul>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">6. Limitation of Liability</h2>
-            <p>We are not responsible for:</p>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>Any incorrect evaluations or scores provided by the AI.</li>
-              <li>Loss of data, though we take measures to prevent it.</li>
-              <li>Decisions or actions taken based on AI output.</li>
-            </ul>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">7. Contact</h2>
-            <p>If you have any questions regarding these terms, please contact us at:</p>
-            <a href="mailto:support@evalmind.ai" className="text-blue-600 font-semibold hover:underline">support@evalmind.ai</a>
-          </section>
-        </div>
+        </article>
       </main>
-      
-      {/* Decorative Background */}
-      <div className="fixed top-0 left-0 w-[50vw] h-[50vw] bg-blue-50/20 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+      <Footer />
     </div>
   );
 }

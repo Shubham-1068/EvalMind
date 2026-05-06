@@ -1,14 +1,29 @@
 'use client';
 
 import NavBar from '@/app/components/NavBar';
+import Footer from '@/app/components/Footer';
 import { supabase } from '@/lib/supabaseClient';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Footer from '@/app/components/Footer';
 import { PageSkeleton } from '@/app/components/skeletons/PageSkeleton';
 import ProfileForm from '@/app/components/profile/ProfileForm';
 import SupportForm from '@/app/components/support/SupportForm';
 import AvatarSelector from '@/app/components/profile/AvatarSelector';
+import { CreditCard, LogOut, Pencil, ShieldCheck, UserRound } from 'lucide-react';
+
+const avatarGlyph = (avatar: string) => {
+  const map: Record<string, string> = {
+    smile: '😀',
+    cat: '😺',
+    dog: '🐶',
+    octopus: '🐙',
+    lion: '🦁',
+    bot: '🤖',
+    ghost: '👻',
+    sparkles: '✨',
+  };
+  return map[avatar] || '👤';
+};
 
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(null);
@@ -18,23 +33,24 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'support'>('profile');
   const [avatar, setAvatar] = useState('smile');
   const [showDropdown, setShowDropdown] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const router = useRouter();
 
   const fetchProfile = async (userId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', userId)
-        .single();
-      
+      const { data, error } = await supabase.from('users').select('*').eq('id', userId).single();
       if (!error && data) {
         setProfile(data);
         setAvatar(data.avatar || 'smile');
         return data;
       }
-    } catch (err) {
-      // Silent fail
+
+      const { data: fallback } = await supabase.from('profiles').select('*').eq('id', userId).single();
+      if (fallback) {
+        setProfile(fallback);
+        setAvatar(fallback.avatar || 'smile');
+        return fallback;
+      }
     } finally {
       setProfileLoading(false);
     }
@@ -46,27 +62,23 @@ export default function ProfilePage() {
 
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (mounted) {
-        if (session) {
-          setUser(session.user);
-          setLoading(false);
-          fetchProfile(session.user.id);
-        } else {
-          router.push('/login');
-        }
+      if (!mounted) return;
+      if (session) {
+        setUser(session.user);
+        setLoading(false);
+        fetchProfile(session.user.id);
+      } else {
+        router.push('/login');
       }
     };
 
     checkSession();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: string, session: any) => {
       if (!mounted) return;
-
       if (event === 'SIGNED_OUT') {
         router.push('/login');
         return;
       }
-
       if (session) {
         setUser(session.user);
         setLoading(false);
@@ -79,17 +91,19 @@ export default function ProfilePage() {
       subscription.unsubscribe();
     };
   }, [router]);
-  
+
   useEffect(() => {
     const handler = () => {
       if (user) fetchProfile(user.id);
     };
-
-    window.addEventListener("profile-updated", handler);
-    return () => window.removeEventListener("profile-updated", handler);
+    window.addEventListener('profile-updated', handler);
+    window.addEventListener('payment-success', handler);
+    return () => {
+      window.removeEventListener('profile-updated', handler);
+      window.removeEventListener('payment-success', handler);
+    };
   }, [user]);
-  
-  // Close dropdown on outside click
+
   useEffect(() => {
     if (!showDropdown) return;
     const handleClick = () => setShowDropdown(false);
@@ -97,290 +111,159 @@ export default function ProfilePage() {
     return () => window.removeEventListener('click', handleClick);
   }, [showDropdown]);
 
-  useEffect(() => {
-    const handler = () => {
-      if (user) {
-        fetchProfile(user.id);
-      } else {
-        window.location.reload();
-      }
-    };
-
-    window.addEventListener('payment-success', handler);
-    return () => window.removeEventListener('payment-success', handler);
-  }, [user]);
-
-  const loadRazorpay = () => {
-    return new Promise((resolve) => {
-      if ((window as any).Razorpay) return resolve(true);
-
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
-      document.body.appendChild(script);
-    });
-  };
+  const loadRazorpay = () => new Promise((resolve) => {
+    if ((window as any).Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    document.body.appendChild(script);
+  });
 
   const handleUpgrade = async () => {
     try {
       await loadRazorpay();
-
       if (!user) {
-        alert('You must be logged in to upgrade.');
         router.push('/login');
         return;
       }
 
-      const res = await fetch("/api/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount: 9900 }),
       });
+      const order = JSON.parse(await res.text());
+      if (!res.ok || !order?.id) throw new Error(order?.error || 'Order creation failed');
 
-      // 🔍 Debug raw response
-
-      // Read raw text first
-      const text = await res.text();
-
-      // Safe JSON parse
-      let order;
-      try {
-        order = JSON.parse(text);
-      } catch (e) {
-        // JSON parse failed
-        throw new Error("Invalid JSON response from server");
-      }
-
-
-      // Handle API errors properly
-      if (!res.ok) {
-        throw new Error(order?.error || "Order API failed");
-      }
-
-      // Strict validation
-      if (!order || !order.id) {
-        // Order creation failed
-        throw new Error("Order creation failed - invalid response");
-      }
-
-      
-
-
-      const options = {
+      const rzp = new (window as any).Razorpay({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: order.currency,
         name: 'EvalMind AI',
         description: 'Upgrade to Pro',
         order_id: order.id,
-
-        handler: async function (response: any) {
+        handler: async (response: any) => {
           const verifyRes = await fetch('/api/verify-payment', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(response),
             credentials: 'include',
           });
-
           const data = await verifyRes.json();
-
           if (data.success) {
-            alert("🎉 Payment successful! You are now a Pro user.");
-            
-            // 🔁 Refresh user data
-            if (user) {
-              await fetchProfile(user.id);
-            }
+            await fetchProfile(user.id);
             window.dispatchEvent(new Event('payment-success'));
-
-            // 🟡 fallback safety (important): only reload if reactivity fails
-            setTimeout(async () => {
-              try {
-                const refreshed = await fetchProfile(user.id);
-
-                if (refreshed?.tier !== "premium") {
-                  console.warn("[FALLBACK] UI not updated, forcing reload");
-                  window.location.reload();
-                }
-              } catch (err) {
-                // Fallback failed
-                window.location.reload();
-              }
-            }, 2000);
           } else {
             alert('Verification failed: ' + (data.error || 'Unknown error'));
           }
         },
-        theme: {
-          color: '#2563eb',
-        },
-      };
-
-      const rzp = new (window as any).Razorpay(options);
+        theme: { color: '#f97316' },
+      });
       rzp.open();
-
-    } catch (err) {
-      // Payment failed
+    } catch {
       alert('Payment failed');
     }
   };
 
-  const [isSigningOut, setIsSigningOut] = useState(false);
-
   const handleSignOut = async () => {
     if (isSigningOut) return;
-
     setIsSigningOut(true);
-
     try {
       await supabase.auth.signOut();
-      router.push('/');
-    } catch (err) {
-      console.warn("[WARNING] SignOut lock issue (safe):", err);
       router.push('/');
     } finally {
       setIsSigningOut(false);
     }
   };
 
-  if (loading && !user) return (
-    <div className="min-h-screen bg-[#f5f5f7]">
-      <NavBar />
-      <PageSkeleton type="profile" />
-    </div>
-  );
+  if (loading && !user) {
+    return (
+      <div className="app-shell">
+        <NavBar />
+        <PageSkeleton type="profile" />
+      </div>
+    );
+  }
+
+  const tier = profile?.tier || profile?.plan || 'free';
 
   return (
-    <div className="font-body text-[#1d1d1f] antialiased min-h-screen transition-opacity duration-300 opacity-100 bg-white">
+    <div className="app-shell font-body antialiased">
       <NavBar />
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-16 sm:pb-24 space-y-8 sm:space-y-12 z-10 relative">
-        {/* Profile Header */}
-        <section className="flex flex-col items-center text-center space-y-4">
-          <div className="relative">
-            <div 
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowDropdown(!showDropdown);
-              }}
-              className={`w-24 h-24 rounded-full overflow-hidden border-2 border-white shadow-md bg-white flex items-center justify-center cursor-pointer group hover:scale-105 transition-all duration-300 ${profileLoading ? 'animate-pulse' : ''}`}
-            >
-              {profileLoading ? (
-                <div className="w-full h-full bg-gray-200" />
-              ) : (
-                <span className="text-5xl select-none">
-                  {avatar === 'smile' ? '😀' : 
-                   avatar === 'cat' ? '😺' : 
-                   avatar === 'dog' ? '🐶' : 
-                   avatar === 'octopus' ? '🐙' : 
-                   avatar === 'lion' ? '🦁' : 
-                   avatar === 'bot' ? '🤖' : 
-                   avatar === 'ghost' ? '👻' : 
-                   avatar === 'sparkles' ? '✨' : '👤'}
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-12 sm:pb-16 pt-20 sm:pt-24 md:pt-32 sm:px-6">
+        <section className="subtle-reveal mb-6 sm:mb-8 grid gap-4 sm:gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <aside className="surface-panel h-fit rounded-lg sm:rounded-xl p-4 sm:p-6 text-center">
+            <div className="relative mx-auto mb-5 w-fit">
+              <button
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setShowDropdown((value) => !value);
+                }}
+                className="group flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-white text-5xl shadow-lg shadow-zinc-900/5 transition-transform hover:scale-105 dark:border-white/10 dark:bg-zinc-900"
+              >
+                {profileLoading ? <div className="h-full w-full animate-pulse bg-zinc-100 dark:bg-zinc-800" /> : avatarGlyph(avatar)}
+                <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity group-hover:opacity-100">
+                  <Pencil className="h-5 w-5 text-white" />
                 </span>
-              )}
-              
-              {/* Edit Overlay */}
-              {!profileLoading && (
-                <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <span className="material-symbols-outlined text-white text-xl">edit</span>
+              </button>
+
+              {showDropdown && (
+                <div onClick={(event) => event.stopPropagation()} className="absolute left-1/2 top-full z-50 mt-4 w-64 -translate-x-1/2 rounded-xl border border-zinc-200 bg-white p-4 shadow-2xl dark:border-white/10 dark:bg-zinc-900">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">Avatar</span>
+                    <button onClick={() => setShowDropdown(false)} className="text-zinc-400 hover:text-zinc-700 dark:hover:text-white">Close</button>
+                  </div>
+                  <AvatarSelector selectedId={avatar} onSelect={(value) => {
+                    setAvatar(value);
+                    setShowDropdown(false);
+                  }} />
                 </div>
               )}
             </div>
 
-            {/* Edit Icon Badge */}
-            {!profileLoading && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowDropdown(!showDropdown);
-                }}
-                className="absolute bottom-0 right-0 bg-white border border-gray-100 rounded-full p-1.5 shadow-lg hover:scale-110 transition-transform z-10"
-              >
-                <span className="material-symbols-outlined text-[16px] text-gray-600">edit</span>
+            <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-zinc-950 dark:text-white">{profile?.full_name ?? user?.user_metadata?.full_name ?? 'User'}</h1>
+            <p className="mt-1 break-all text-xs sm:text-sm text-zinc-500">{user?.email}</p>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-zinc-200 px-3 py-1.5 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-zinc-600 dark:border-white/10 dark:text-zinc-300">
+              <ShieldCheck className="h-4 w-4 text-orange-500" />
+              {tier} plan
+            </div>
+
+            {tier !== 'premium' && !profileLoading && (
+              <button onClick={handleUpgrade} className="primary-action mt-6 inline-flex w-full items-center justify-center gap-2 px-5 py-3">
+                <CreditCard className="h-4 w-4" />
+                Upgrade to Pro
               </button>
             )}
 
-            {/* Compact Dropdown */}
-            {showDropdown && (
-              <div 
-                onClick={(e) => e.stopPropagation()}
-                className="absolute top-full mt-4 left-1/2 -translate-x-1/2 bg-white border border-gray-100 rounded-2xl shadow-2xl p-4 z-50 w-64 animate-in fade-in zoom-in duration-200"
-              >
-                <div className="flex items-center justify-between mb-3 px-1">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Choose Avatar</span>
-                  <button onClick={() => setShowDropdown(false)} className="text-gray-400 hover:text-gray-600">
-                    <span className="material-symbols-outlined text-sm">close</span>
-                  </button>
-                </div>
-                <AvatarSelector
-                  selectedId={avatar}
-                  onSelect={(val) => {
-                    setAvatar(val);
-                    setShowDropdown(false);
-                  }}
-                />
-              </div>
-            )}
-          </div>
-          <div>
-            {profileLoading ? (
-              <div className="space-y-2 flex flex-col items-center">
-                <div className="h-7 w-48 bg-gray-200 rounded-lg animate-pulse" />
-                <div className="h-4 w-64 bg-gray-100 rounded-lg animate-pulse" />
-              </div>
-            ) : (
-              <>
-                <h1 className="text-2xl font-bold tracking-tight text-[#1d1d1f]">{profile?.full_name ?? user.user_metadata?.full_name ?? 'User'}</h1>
-                <div className="flex items-center justify-center gap-2 mt-1">
-                  <p className="text-[#86868b] text-sm">{user.email}</p>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${profile?.tier === 'premium' ? 'bg-amber-100 text-amber-700 border border-amber-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}`}>
-                    {profile?.tier || 'Free'} Plan
-                  </span>
-                </div>
-              </>
-            )}
-            
-            {profile?.tier !== 'premium' && !profileLoading && (
-              <button
-                onClick={handleUpgrade}
-                className="mt-6 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-blue-700 transition-all active:scale-[0.98] shadow-lg shadow-blue-600/20 flex items-center gap-2 mx-auto"
-              >
-                <span className="material-symbols-outlined text-[18px]">workspace_premium</span>
-                Upgrade to Pro (₹99)
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* Tabs */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          <button 
-            onClick={() => setActiveTab('profile')}
-            className={`flex-1 text-center sm:text-left px-4 py-3 rounded-xl transition-all font-bold text-sm ${activeTab === 'profile' ? 'bg-blue-50 text-blue-600 border border-blue-200 shadow-sm' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
-          >
-            Personal Info
-          </button>
-          <button 
-            onClick={() => setActiveTab('support')}
-            className={`flex-1 text-center sm:text-left px-4 py-3 rounded-xl transition-all font-bold text-sm ${activeTab === 'support' ? 'bg-blue-50 text-blue-600 border border-blue-200 shadow-sm' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
-          >
-            Support
-          </button>
-        </div>
-
-        {/* Dynamic Section */}
-        <section className="space-y-6">
-          {activeTab === 'profile' && <ProfileForm selectedAvatar={profile?.avatar} onUpdate={() => fetchProfile(user.id)} />}
-          {activeTab === 'support' && <SupportForm />}
-
-          <div className="pt-6">
-            <button 
-              onClick={handleSignOut}
-              className="w-full bg-white border border-gray-200 text-gray-900 hover:bg-red-50 hover:border-red-400 py-3.5 rounded-xl font-semibold text-base transition-all duration-200 cursor-pointer active:scale-[0.98]"
-            >
-              Sign Out
+            <button onClick={handleSignOut} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-zinc-200 px-5 py-3 text-sm font-semibold text-zinc-600 transition-colors hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-600 dark:border-white/10 dark:text-zinc-300">
+              <LogOut className="h-4 w-4" />
+              {isSigningOut ? 'Signing out...' : 'Sign out'}
             </button>
-          </div>
+          </aside>
+
+          <section>
+            <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
+              {[
+                { id: 'profile', label: 'Personal Info', icon: UserRound },
+                { id: 'support', label: 'Support', icon: ShieldCheck },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id as 'profile' | 'support')}
+                    className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${activeTab === tab.id ? 'bg-white text-orange-600 shadow-sm dark:bg-zinc-800 dark:text-orange-400' : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white'}`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeTab === 'profile' && <ProfileForm selectedAvatar={avatar} onUpdate={() => fetchProfile(user.id)} />}
+            {activeTab === 'support' && <SupportForm />}
+          </section>
         </section>
       </main>
       <Footer />

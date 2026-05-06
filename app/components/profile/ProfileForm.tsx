@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabaseClient';
-import AvatarSelector from './AvatarSelector';
-
 interface ProfileFormProps {
   selectedAvatar: string;
   onUpdate?: () => void;
@@ -94,26 +92,26 @@ export default function ProfileForm({ selectedAvatar, onUpdate }: ProfileFormPro
   };
 
   if (fetching) {
-    return <div className="h-48 animate-pulse bg-gray-50 rounded-2xl" />;
+    return <div className="h-48 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" />;
   }
 
   return (
-    <form onSubmit={handleSave} className="bg-white border border-gray-100 rounded-3xl p-8 shadow-sm space-y-8">
+    <form onSubmit={handleSave} className="surface-panel space-y-8 rounded-2xl p-6 sm:p-8">
       <div className="space-y-2">
-        <label className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Full Name</label>
+        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Full Name</label>
         <input
           type="text"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="Enter your full name"
-          className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all font-medium"
+          className="quiet-input font-medium"
           required
         />
       </div>
 
       {message && (
-        <div className={`p-4 rounded-xl text-sm font-bold flex items-center gap-2 ${
-          message.type === 'success' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'
+        <div className={`flex items-center gap-2 rounded-xl border p-4 text-sm font-semibold ${
+          message.type === 'success' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600' : 'border-rose-500/20 bg-rose-500/10 text-rose-600'
         }`}>
           <span className="material-symbols-outlined">{message.type === 'success' ? 'check_circle' : 'error'}</span>
           {message.text}
@@ -123,7 +121,7 @@ export default function ProfileForm({ selectedAvatar, onUpdate }: ProfileFormPro
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-4 bg-gray-900 text-white rounded-xl font-bold hover:bg-gray-800 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
+        className="primary-action flex w-full items-center justify-center gap-2 px-5 py-3 disabled:opacity-50"
       >
         {loading ? (
           <>

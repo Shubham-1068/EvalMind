@@ -57,34 +57,34 @@ export default function SupportForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white border border-gray-100 rounded-3xl p-8 shadow-sm space-y-6">
+    <form onSubmit={handleSubmit} className="surface-panel space-y-6 rounded-2xl p-6 sm:p-8">
       <div className="space-y-2">
-        <label className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Subject</label>
+        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Subject</label>
         <input
           type="text"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Issue with payment, evaluation, etc."
-          className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all font-medium"
+          className="quiet-input font-medium"
           required
         />
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Description</label>
+        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Description</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Describe your issue in detail..."
           rows={4}
-          className="w-full px-4 py-3 rounded-xl border border-gray-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all font-medium resize-none"
+          className="quiet-input resize-none font-medium"
           required
         />
       </div>
 
       {message && (
-        <div className={`p-4 rounded-xl text-sm font-bold flex items-center gap-2 ${
-          message.type === 'success' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'
+        <div className={`flex items-center gap-2 rounded-xl border p-4 text-sm font-semibold ${
+          message.type === 'success' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600' : 'border-rose-500/20 bg-rose-500/10 text-rose-600'
         }`}>
           <span className="material-symbols-outlined">{message.type === 'success' ? 'verified' : 'error'}</span>
           {message.text}
@@ -94,7 +94,7 @@ export default function SupportForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
+        className="primary-action flex w-full items-center justify-center gap-2 px-5 py-3 disabled:opacity-50"
       >
         {loading ? (
           <>
